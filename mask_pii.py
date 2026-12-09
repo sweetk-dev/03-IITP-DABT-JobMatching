@@ -49,8 +49,9 @@ RE_KOR_TITLE  = re.compile(r"^([가-힣]{2,4})\s*[\(（]?\s*(?:%s)" % TITLE)
 RE_ENG_NAME   = re.compile(r"^[A-Za-z][A-Za-z'\-]+(?:\s+[A-Za-z][A-Za-z'\-]+){1,3}$")
 RE_ENG_KOR    = re.compile(r"^([A-Za-z][A-Za-z'\-\s]+?)\s*\(([가-힣]+)\)$")
 
-RE_PHONE = re.compile(r"0\d{1,3}[-.\s]?\d{3,4}[-.\s]?\d{4}")
-RE_EMAIL = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}")
+# 지역번호 뒤에 괄호를 쓰는 표기(062)123-4567)와, 최상위 도메인이 빠진 채 적힌 메일 주소도 잡는다
+RE_PHONE = re.compile(r"0\d{1,3}[-.\s)]?\s?\d{3,4}[-.\s]?\d{4}")
+RE_EMAIL = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+")
 
 NOT_A_VALUE = {"", "정보 없음", "해당 내용 없음", "무관", "-", "N/A", "없음"}
 
@@ -93,7 +94,7 @@ def mask_name_value(v):
 
 def mask_phone_token(t):
     """앞 국번과 끝 4자리를 남기고 가운데를 가린다."""
-    parts = re.split(r"([-.\s])", t)
+    parts = re.split(r"([-.\s)])", t)
     digits = [i for i, p in enumerate(parts) if p.isdigit()]
     if len(digits) < 2:
         d = re.sub(r"\D", "", t)
