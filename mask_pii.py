@@ -1,13 +1,13 @@
 # -*- coding: utf-8 -*-
 """JOB_DATA.csv 개인정보 마스킹.
 
-공개 저장소에 두는 표본은 마스킹본만 둔다. 원본은 git 밖(.workspace/_private/)에 보관하고,
+공개 저장소에 두는 표본은 마스킹본만 둔다. 원본은 저장소에 올리지 않는 별도 폴더에 보관하고,
 서비스에서 실제 담당자 연락처를 안내해야 할 때는 원본을 DB 로 적재해 접근통제 하에 사용한다.
 
 마스킹 규칙
-  이름   김현욱 -> 김*욱  /  김철 -> 김*  /  남궁민수 -> 남**수  /  Soojeong Kim -> S***** K**
-  전화   010-2776-9672 -> 010-****-9672   (지역/사업자 국번과 끝 4자리 유지)
-  이메일 gaeon.kim@kurlycorp.com -> ga***@kurlycorp.com   (도메인 유지)
+  이름   홍길동 -> 홍*동  /  김철 -> 김*  /  남궁민수 -> 남**수  /  Gildong Hong -> G****** H***
+  전화   010-1234-5678 -> 010-****-5678   (지역/사업자 국번과 끝 4자리 유지)
+  이메일 gildong.hong@example.com -> gi***@example.com   (도메인 유지)
 
 이름 컬럼에는 기관명("부산광역시 사하구청")도 섞여 있다. 개인명 형태로 판별되는 값만 마스킹하고
 나머지는 그대로 두되, 실행 후 리포트의 [미마스킹] 목록으로 사람이 확인한다.
@@ -19,7 +19,8 @@ import csv, io, os, re, sys, shutil
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "dataset", "JOB_DATA.csv")
-PRIVATE_DIR = os.path.join(HERE, ".workspace", "_private")   # .gitignore 의 .workspace/ 에 포함
+# 원본 보관 폴더 — 저장소에 올리지 않는다(.gitignore). 다른 위치를 쓰려면 JOB_DATA_PRIVATE_DIR 로 지정
+PRIVATE_DIR = os.environ.get("JOB_DATA_PRIVATE_DIR") or os.path.join(HERE, "_private")
 ORIG = os.path.join(PRIVATE_DIR, "JOB_DATA.original.csv")
 
 NAME_COLS = ["담당자명", "기업정보.대표자"]
@@ -186,7 +187,7 @@ def main():
     os.makedirs(PRIVATE_DIR, exist_ok=True)
     if not os.path.exists(ORIG):
         shutil.copy2(SRC, ORIG)
-        print("\n원본 보관: .workspace/_private/JOB_DATA.original.csv (git 미추적)")
+        print("\n원본 보관: %s (저장소 미추적)" % ORIG)
     tmp = SRC + ".tmp"
     with io.open(tmp, "w", encoding="utf-8-sig", newline="") as f:
         w = csv.DictWriter(f, fieldnames=cols)
