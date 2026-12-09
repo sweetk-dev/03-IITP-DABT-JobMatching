@@ -1,5 +1,8 @@
 import os
-import time
+try:
+    from IPython.display import display   # 노트북에서는 표로 보여 준다
+except ImportError:                       # 스크립트로 실행하면 그대로 출력한다
+    display = print
 import pandas as pd
 import numpy as np
 import warnings

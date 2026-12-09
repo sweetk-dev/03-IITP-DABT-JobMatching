@@ -31,3 +31,6 @@ logs/
 # Local workspace meta
 .workspace/
 WORKSPACE.md
+
+# 마스킹 전 원본 보관 폴더
+_private/
